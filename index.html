@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f4e79">
+<title>Suivi amendes</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+  :root { --bg:#f5f7fa; --card:#fff; --txt:#1d2733; --muted:#6b7785; --brand:#1f4e79; --warn:#b26a00; --bad:#b3261e; --ok:#2e7d32; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--txt); }
+  header { background:var(--brand); color:#fff; padding:14px 16px; position:sticky; top:0; z-index:5; }
+  header h1 { margin:0; font-size:18px; }
+  main { padding:14px; max-width:720px; margin:0 auto; }
+  .card { background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
+  input, select, textarea { width:100%; padding:10px; border:1px solid #cfd6df; border-radius:8px; font-size:16px; background:#fff; }
+  textarea { min-height:220px; font-family: inherit; }
+  button { background:var(--brand); color:#fff; border:0; padding:11px 14px; border-radius:8px; font-size:15px; cursor:pointer; }
+  button.secondary { background:#e7ecf2; color:var(--txt); }
+  button.danger { background:var(--bad); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:140px; }
+  .fine { border-left:5px solid var(--brand); }
+  .fine.soon { border-left-color: var(--warn); }
+  .fine.late { border-left-color: var(--bad); }
+  .fine.paid { border-left-color: var(--ok); opacity:.7; }
+  .meta { font-size:13px; color:var(--muted); margin-top:4px; }
+  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:#e7ecf2; margin-right:4px; }
+  .actions { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
+  .actions button { padding:7px 10px; font-size:13px; }
+  .disclaimer { font-size:12px; color:var(--muted); }
+  .hidden { display:none; }
+  .amount { font-size:20px; font-weight:600; }
+</style>
+</head>
+<body>
+<header><h1>Suivi amendes de stationnement</h1></header>
+<main>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <label for="filterPlate">Plaque (filtre)</label>
+        <input id="filterPlate" placeholder="AB-123-CD">
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button id="btnNew">+ Ajouter une amende</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="formCard" class="card hidden">
+    <h2 style="margin-top:0;font-size:17px;">Nouvelle amende</h2>
+    <div class="row">
+      <div>
+        <label for="plate">Plaque d'immatriculation</label>
+        <input id="plate" placeholder="AB-123-CD" autocomplete="off">
+      </div>
+      <div>
+        <label for="type">Type d'avis</label>
+        <select id="type">
+          <option value="FPS">FPS (forfait post-stationnement, commune)</option>
+          <option value="CONTRAV">Amende forfaitaire (contravention)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="ref">Numéro de l'avis</label>
+        <input id="ref" placeholder="facultatif">
+      </div>
+      <div>
+        <label for="amount">Montant (€)</label>
+        <input id="amount" type="number" step="0.01" min="0">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="noticeDate">Date de l'avis ou de notification</label>
+        <input id="noticeDate" type="date">
+      </div>
+      <div>
+        <label for="status">Statut</label>
+        <select id="status">
+          <option value="A_PAYER">À payer</option>
+          <option value="CONTESTEE">Contestée</option>
+          <option value="PAYEE">Payée</option>
+        </select>
+      </div>
+    </div>
+    <label for="note">Notes</label>
+    <input id="note" placeholder="ex. avis reçu sur le pare-brise, photo dans le téléphone">
+    <div class="actions" style="margin-top:12px;">
+      <button id="btnSave">Enregistrer</button>
+      <button id="btnCancel" class="secondary">Annuler</button>
+    </div>
+  </section>
+
+  <section>
+    <div id="list"></div>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;font-size:16px;">Sauvegarde</h2>
+    <div class="row">
+      <button id="btnExport" class="secondary">Exporter (JSON)</button>
+      <label class="secondary" style="margin:0;"><input id="fileImport" type="file" accept="application/json" style="display:none"><span style="display:inline-block;padding:11px 14px;border-radius:8px;background:#e7ecf2;cursor:pointer;color:var(--txt);">Importer (JSON)</span></label>
+    </div>
+    <p class="disclaimer">Les données restent sur cet appareil. Pense à exporter régulièrement une sauvegarde.</p>
+  </section>
+
+  <p class="disclaimer">Outil d'aide au suivi. Les délais affichés sont indicatifs : vérifie-les sur l'avis reçu et sur service-public.gouv.fr. Cette appli ne remplace pas un avocat.</p>
+</main>
+
+<!-- Modale courrier -->
+<div id="modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;padding:16px;overflow:auto;">
+  <div class="card" style="max-width:680px;margin:20px auto;">
+    <h2 style="margin-top:0;font-size:17px;">Courrier de contestation (brouillon)</h2>
+    <div class="row">
+      <div><label for="cName">Nom et prénom</label><input id="cName"></div>
+      <div><label for="cAddr">Adresse</label><input id="cAddr"></div>
+    </div>
+    <label for="cMotif">Motif principal</label>
+    <select id="cMotif">
+      <option value="paye">J'ai payé le stationnement (ticket ou application) et l'agent a verbalisé quand même</option>
+      <option value="ticket">Le ticket était visible et valable au moment du contrôle</option>
+      <option value="handicap">Carte de stationnement pour personne handicapée présente mais non vue</option>
+      <option value="notif">Je n'ai jamais reçu l'avis (notification non établie)</option>
+      <option value="erreur">Erreur sur l'immatriculation, le lieu, l'horaire ou le véhicule</option>
+      <option value="autre">Autre motif (à préciser)</option>
+    </select>
+    <label for="cDetails">Précisions (faits, dates, heure, preuves jointes)</label>
+    <textarea id="cDetails"></textarea>
+    <div class="actions">
+      <button id="btnGenerate">Générer le texte</button>
+      <button id="btnCopy" class="secondary">Copier</button>
+      <button id="btnPrint" class="secondary">Imprimer</button>
+      <button id="btnCloseModal" class="danger">Fermer</button>
+    </div>
+    <label for="letter" style="margin-top:12px;">Texte à envoyer</label>
+    <textarea id="letter"></textarea>
+    <p class="disclaimer">Modèle générique. Vérifie les délais et l'adresse de contestation indiqués sur ton avis. Ce texte n'est pas un avis juridique.</p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY = 'amendes.v1';
+  let fines = JSON.parse(localStorage.getItem(KEY) || '[]');
+  let editingFineId = null;
+  let letterFine = null;
+
+  const $ = id => document.getElementById(id);
+  const save = () => localStorage.setItem(KEY, JSON.stringify(fines));
+  const normPlate = p => (p || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const fmtPlate = p => {
+    const n = normPlate(p);
+    return /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(n) ? `${n.slice(0,2)}-${n.slice(2,5)}-${n.slice(5)}` : (p || '').toUpperCase();
+  };
+  const addMonths = (d, m) => { const x = new Date(d); x.setMonth(x.getMonth() + m); return x; };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const fmtDate = d => d.toLocaleDateString('fr-FR');
+  const daysUntil = d => Math.ceil((d - new Date()) / 86400000);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // Échéances indicatives
+  // FPS : paiement sous 3 mois à compter de la notification (+5 jours si envoi postal, forfaitaire)
+  // Contravention : 45 jours (60 si télépaiement)
+  // Recours FPS (RAPO) : environ 30 jours selon les sources, à vérifier
+  function deadlines(f) {
+    const base = new Date(f.noticeDate + 'T00:00:00');
+    if (f.type === 'FPS') {
+      return { pay: addMonths(base, 3), contest: addDays(base, 30) };
+    }
+    return { pay: addDays(base, 45), contest: addDays(base, 45) };
+  }
+
+  function render() {
+    const filter = normPlate($('filterPlate').value);
+    const list = fines
+      .filter(f => !filter || normPlate(f.plate).includes(filter))
+      .sort((a, b) => deadlines(a).pay - deadlines(b).pay);
+    if (!list.length) {
+      $('list').innerHTML = '<div class="card"><p class="meta">Aucune amende enregistrée.</p></div>';
+      return;
+    }
+    $('list').innerHTML = list.map(f => {
+      const d = deadlines(f);
+      const left = daysUntil(d.pay);
+      let cls = '';
+      if (f.status === 'PAYEE') cls = 'paid';
+      else if (left < 0) cls = 'late';
+      else if (left <= 15) cls = 'soon';
+      const when = left < 0 ? `Délai dépassé depuis ${-left} j` : `Reste ${left} j`;
+      const contestLeft = daysUntil(d.contest);
+      const contestTxt = f.status === 'CONTESTEE' ? 'Contestée' :
+        (contestLeft < 0 ? 'Délai de recours indicatif dépassé' : `Recours indicatif avant le ${fmtDate(d.contest)}`);
+      return `
+        <div class="card fine ${cls}">
+          <div><span class="badge">${f.type === 'FPS' ? 'FPS' : 'Contravention'}</span>
+               <span class="badge">${esc(fmtPlate(f.plate))}</span>
+               <span class="badge">${esc(f.status === 'A_PAYER' ? 'À payer' : f.status === 'CONTESTEE' ? 'Contestée' : 'Payée')}</span></div>
+          <div class="amount">${Number(f.amount || 0).toFixed(2)} €</div>
+          <div class="meta">Avis du ${fmtDate(new Date(f.noticeDate + 'T00:00:00'))}${f.ref ? ' · n° ' + esc(f.ref) : ''}</div>
+          <div class="meta">Paiement avant le <b>${fmtDate(d.pay)}</b> (${when}). Majoration possible ensuite.</div>
+          <div class="meta">${contestTxt}</div>
+          ${f.note ? `<div class="meta">${esc(f.note)}</div>` : ''}
+          <div class="actions">
+            ${f.status !== 'PAYEE' ? `<button data-act="paid" data-id="${f.id}">Marquer payée</button>` : ''}
+            ${f.status === 'A_PAYER' && f.type === 'FPS' ? `<button class="secondary" data-act="letter" data-id="${f.id}">Courrier de contestation</button>` : ''}
+            <button class="secondary" data-act="edit" data-id="${f.id}">Modifier</button>
+            <button class="danger" data-act="del" data-id="${f.id}">Supprimer</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function openForm(f) {
+    editingFineId = f ? f.id : null;
+    $('plate').value = f ? fmtPlate(f.plate) : ($('filterPlate').value ? fmtPlate($('filterPlate').value) : '');
+    $('type').value = f ? f.type : 'FPS';
+    $('ref').value = f?.ref || '';
+    $('amount').value = f?.amount ?? '';
+    $('noticeDate').value = f?.noticeDate || new Date().toISOString().slice(0,10);
+    $('status').value = f?.status || 'A_PAYER';
+    $('note').value = f?.note || '';
+    $('formCard').classList.remove('hidden');
+    $('plate').focus();
+  }
+  function closeForm() { $('formCard').classList.add('hidden'); editingFineId = null; }
+
+  $('btnNew').onclick = () => openForm(null);
+  $('btnCancel').onclick = closeForm;
+  $('filterPlate').oninput = render;
+
+  $('btnSave').onclick = () => {
+    const plate = normPlate($('plate').value);
+    const amount = parseFloat($('amount').value);
+    if (!plate || !$('noticeDate').value || isNaN(amount)) {
+      alert('Il faut au moins la plaque, la date de l\'avis et le montant.');
+      return;
+    }
+    const data = {
+      plate, type: $('type').value, ref: $('ref').value.trim(),
+      amount, noticeDate: $('noticeDate').value,
+      status: $('status').value, note: $('note').value.trim()
+    };
+    if (editingFineId) {
+      fines = fines.map(f => f.id === editingFineId ? { ...f, ...data } : f);
+    } else {
+      fines.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), ...data });
+    }
+    save(); closeForm(); render();
+  };
+
+  $('list').onclick = e => {
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const f = fines.find(x => x.id === btn.dataset.id);
+    if (!f) return;
+    const act = btn.dataset.act;
+    if (act === 'paid') { f.status = 'PAYEE'; save(); render(); }
+    if (act === 'edit') openForm(f);
+    if (act === 'del') {
+      if (confirm('Supprimer cette amende ?')) { fines = fines.filter(x => x.id !== f.id); save(); render(); }
+    }
+    if (act === 'letter') openLetter(f);
+  };
+
+  // Courrier
+  const MOTIFS = {
+    paye: 'J\'ai réglé le stationnement, comme le justifie le ticket ou le paiement joint, et l\'agent a néanmoins établi un avis.',
+    ticket: 'Le ticket de stationnement était apposé de façon visible et valable au moment du contrôle.',
+    handicap: 'Le véhicule était muni d\'une carte de stationnement pour personne handicapée, qui n\'a pas été relevée par l\'agent.',
+    notif: 'Je conteste la notification de cet avis, que je n\'ai pas reçu dans les conditions prévues.',
+    erreur: 'L\'avis comporte une erreur matérielle (immatriculation, lieu, horaire ou caractéristiques du véhicule).',
+    autre: ''
+  };
+  function openLetter(f) {
+    letterFine = f;
+    $('cMotif').value = 'paye';
+    $('cDetails').value = '';
+    $('letter').value = '';
+    $('modal').classList.remove('hidden');
+  }
+  $('btnGenerate').onclick = () => {
+    const f = letterFine; if (!f) return;
+    const d = deadlines(f);
+    const motif = MOTIFS[$('cMotif').value];
+    const txt = `${$('cName').value || '[Nom Prénom]'}
+${$('cAddr').value || '[Adresse]'}
+
+Objet : Recours préalable (RAPO) contre l'avis de paiement du forfait de post-stationnement${f.ref ? ' n° ' + f.ref : ''}
+Véhicule immatriculé : ${fmtPlate(f.plate)}
+Montant contesté : ${Number(f.amount).toFixed(2)} €
+Date de l'avis : ${fmtDate(new Date(f.noticeDate + 'T00:00:00'))}
+
+Madame, Monsieur,
+
+Je conteste l'avis de paiement mentionné ci-dessus. ${motif}
+
+${$('cDetails').value.trim()}
+
+Je vous demande en conséquence d'annuler cet avis de paiement. Je joins les pièces justificatives disponibles.
+
+Dans l'attente de votre réponse, je vous prie d'agréer mes salutations distinguées.
+
+${$('cName').value || '[Signature]'}
+Fait le ${fmtDate(new Date())}`;
+    $('letter').value = txt;
+  };
+  $('btnCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('letter').value); alert('Texte copié.'); }
+    catch { $('letter').select(); document.execCommand('copy'); }
+  };
+  $('btnPrint').onclick = () => {
+    const w = window.open('', '_blank');
+    w.document.write('<pre style="font-family:inherit;white-space:pre-wrap">' + esc($('letter').value) + '</pre>');
+    w.document.close(); w.print();
+  };
+  $('btnCloseModal').onclick = () => $('modal').classList.add('hidden');
+
+  // Sauvegarde
+  $('btnExport').onclick = () => {
+    const blob = new Blob([JSON.stringify(fines, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'amendes-sauvegarde.json';
+    a.click();
+  };
+  $('fileImport').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data)) throw new Error();
+      fines = data; save(); render(); alert('Import réussi.');
+    } catch { alert('Fichier invalide.'); }
+  };
+
+  // Service worker (hors ligne)
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
