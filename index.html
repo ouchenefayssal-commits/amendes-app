@@ -9,48 +9,77 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
-  :root { --bg:#f5f7fa; --card:#fff; --txt:#1d2733; --muted:#6b7785; --brand:#1f4e79; --warn:#b26a00; --bad:#b3261e; --ok:#2e7d32; }
+  :root {
+    --bg:#f3f5f9; --card:#ffffff; --txt:#15202b; --muted:#66727f; --line:#e3e8ef;
+    --brand:#2563eb; --brand-2:#1d4ed8; --warn:#d97706; --bad:#dc2626; --ok:#16a34a;
+    --chip:#eef2ff; --chip-txt:#3730a3; --radius:16px;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0b1220; --card:#131c2e; --txt:#e6edf7; --muted:#9aa7b8; --line:#243047;
+      --chip:#1e2a46; --chip-txt:#c7d2fe; --shadow:0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.35); }
+  }
   * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--txt); }
-  header { background:var(--brand); color:#fff; padding:14px 16px; position:sticky; top:0; z-index:5; }
-  header h1 { margin:0; font-size:18px; }
-  main { padding:14px; max-width:720px; margin:0 auto; }
-  .card { background:var(--card); border-radius:12px; padding:14px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
-  label { display:block; font-size:13px; color:var(--muted); margin:8px 0 4px; }
-  input, select, textarea { width:100%; padding:10px; border:1px solid #cfd6df; border-radius:8px; font-size:16px; background:#fff; }
-  textarea { min-height:220px; font-family: inherit; }
-  button { background:var(--brand); color:#fff; border:0; padding:11px 14px; border-radius:8px; font-size:15px; cursor:pointer; }
-  button.secondary { background:#e7ecf2; color:var(--txt); }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--txt); -webkit-font-smoothing:antialiased; }
+  header { background:linear-gradient(135deg, #2563eb, #7c3aed); color:#fff; padding:22px 18px 18px; position:sticky; top:0; z-index:5; box-shadow:0 4px 16px rgba(37,99,235,.25); }
+  header h1 { margin:0; font-size:20px; font-weight:700; letter-spacing:-.01em; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.85; }
+  main { padding:16px; max-width:760px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:14px; box-shadow:var(--shadow); }
+  h2 { font-size:16px; font-weight:650; margin:0 0 6px; }
+  label { display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:12px 0 6px; }
+  input, select, textarea { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font-size:16px; background:var(--card); color:var(--txt); outline:none; transition:border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus { border-color:var(--brand); box-shadow:0 0 0 4px rgba(37,99,235,.15); }
+  textarea { min-height:200px; font-family: inherit; resize:vertical; }
+  button { background:var(--brand); color:#fff; border:0; padding:11px 16px; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; transition:transform .05s, background .15s; }
+  button:hover { background:var(--brand-2); }
+  button:active { transform:scale(.98); }
+  button.secondary { background:var(--chip); color:var(--chip-txt); }
+  button.secondary:hover { filter:brightness(.97); }
   button.danger { background:var(--bad); }
-  .row { display:flex; gap:8px; flex-wrap:wrap; }
-  .row > * { flex:1; min-width:140px; }
-  .fine { border-left:5px solid var(--brand); }
+  button.ghost { background:transparent; color:var(--muted); }
+  .row { display:flex; gap:12px; flex-wrap:wrap; }
+  .row > * { flex:1; min-width:150px; }
+  .toolbar { display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap; }
+  .toolbar > div:first-child { flex:1; min-width:180px; }
+  .toolbar label { margin-top:0; }
+  .fine { border-left:4px solid var(--brand); }
   .fine.soon { border-left-color: var(--warn); }
   .fine.late { border-left-color: var(--bad); }
-  .fine.paid { border-left-color: var(--ok); opacity:.7; }
-  .meta { font-size:13px; color:var(--muted); margin-top:4px; }
-  .badge { display:inline-block; font-size:12px; padding:2px 8px; border-radius:10px; background:#e7ecf2; margin-right:4px; }
-  .actions { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; }
-  .actions button { padding:7px 10px; font-size:13px; }
-  .disclaimer { font-size:12px; color:var(--muted); }
+  .fine.paid { border-left-color: var(--ok); opacity:.65; }
+  .fine-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .amount { font-size:24px; font-weight:750; letter-spacing:-.02em; }
+  .meta { font-size:13px; color:var(--muted); margin-top:6px; line-height:1.45; }
+  .badge { display:inline-block; font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; background:var(--chip); color:var(--chip-txt); margin:0 6px 4px 0; }
+  .badge.status-late { background:#fee2e2; color:#991b1b; }
+  .badge.status-soon { background:#ffedd5; color:#9a3412; }
+  .badge.status-ok { background:#dcfce7; color:#166534; }
+  .actions { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  .actions button { padding:8px 12px; font-size:13px; }
+  .disclaimer { font-size:12px; color:var(--muted); line-height:1.5; }
   .hidden { display:none; }
-  .amount { font-size:20px; font-weight:600; }
+  .empty { text-align:center; padding:28px 12px; color:var(--muted); }
+  .empty strong { display:block; color:var(--txt); font-size:15px; margin-bottom:4px; }
+  .file-pill { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px dashed var(--line); border-radius:12px; margin-top:8px; }
+  .file-pill .name { flex:1; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .file-pill button { padding:6px 10px; font-size:12px; }
+  .modal-card { max-width:680px; margin:24px auto; }
 </style>
 </head>
 <body>
-<header><h1>Suivi amendes de stationnement</h1></header>
+<header>
+  <h1>Mes amendes</h1>
+  <p>Suivi des échéances, contestations et pièces jointes</p>
+</header>
 <main>
 
   <section class="card">
-    <div class="row">
+    <div class="toolbar">
       <div>
-        <label for="filterPlate">Plaque (filtre)</label>
+        <label for="filterPlate">Filtrer par plaque</label>
         <input id="filterPlate" placeholder="AB-123-CD">
       </div>
-      <div>
-        <label>&nbsp;</label>
-        <button id="btnNew">+ Ajouter une amende</button>
-      </div>
+      <button id="btnNew">+ Ajouter une amende</button>
     </div>
   </section>
 
@@ -95,6 +124,9 @@
     </div>
     <label for="note">Notes</label>
     <input id="note" placeholder="ex. avis reçu sur le pare-brise, photo dans le téléphone">
+    <label for="files">Pièces jointes (photos ou PDF)</label>
+    <input id="files" type="file" accept="image/*,application/pdf" multiple>
+    <p class="disclaimer" id="filesInfo">Les pièces restent sur ce téléphone, elles ne sont envoyées nulle part.</p>
     <div class="actions" style="margin-top:12px;">
       <button id="btnSave">Enregistrer</button>
       <button id="btnCancel" class="secondary">Annuler</button>
@@ -118,8 +150,8 @@
 </main>
 
 <!-- Modale courrier -->
-<div id="modal" class="hidden" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10;padding:16px;overflow:auto;">
-  <div class="card" style="max-width:680px;margin:20px auto;">
+<div id="modal" class="hidden" style="position:fixed;inset:0;background:rgba(15,23,42,.55);backdrop-filter:blur(4px);z-index:10;padding:16px;overflow:auto;">
+  <div class="card modal-card">
     <h2 style="margin-top:0;font-size:17px;">Courrier de contestation (brouillon)</h2>
     <div class="row">
       <div><label for="cName">Nom et prénom</label><input id="cName"></div>
@@ -168,6 +200,53 @@
   const daysUntil = d => Math.ceil((d - new Date()) / 86400000);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  // Pièces jointes : stockées dans IndexedDB (sur l'appareil uniquement)
+  const DB_NAME = 'amendes-db', STORE = 'files';
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'id' });
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function dbTx(mode, fn) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, mode);
+      const store = tx.objectStore(STORE);
+      const out = fn(store);
+      tx.oncomplete = () => { db.close(); resolve(out && out.result !== undefined ? out.result : undefined); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  }
+  async function addAttachments(fineId, fileList) {
+    for (const file of fileList) {
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+      await dbTx('readwrite', s => s.put({ id, fineId, name: file.name, type: file.type, blob: file }));
+    }
+  }
+  async function listAttachments(fineId) {
+    const all = await dbTx('readonly', s => s.getAll());
+    return (all || []).filter(a => a.fineId === fineId);
+  }
+  async function deleteAttachment(id) { await dbTx('readwrite', s => s.delete(id)); }
+  async function deleteAttachmentsFor(fineId) {
+    const items = await listAttachments(fineId);
+    for (const a of items) await deleteAttachment(a.id);
+  }
+  async function loadAttachmentsUI() {
+    for (const el of document.querySelectorAll('[data-pj-for]')) {
+      const items = await listAttachments(el.dataset.pjFor);
+      el.innerHTML = items.length ? items.map(a => `
+        <div class="file-pill">
+          <span class="name">📎 ${esc(a.name)}</span>
+          <button class="secondary" data-pj-open="${a.id}">Ouvrir</button>
+          <button class="ghost" data-pj-del="${a.id}">Retirer</button>
+        </div>`).join('') : '';
+    }
+  }
+
   // Échéances indicatives
   // FPS : paiement sous 3 mois à compter de la notification (+5 jours si envoi postal, forfaitaire)
   // Contravention : 45 jours (60 si télépaiement)
@@ -186,7 +265,7 @@
       .filter(f => !filter || normPlate(f.plate).includes(filter))
       .sort((a, b) => deadlines(a).pay - deadlines(b).pay);
     if (!list.length) {
-      $('list').innerHTML = '<div class="card"><p class="meta">Aucune amende enregistrée.</p></div>';
+      $('list').innerHTML = '<div class="card empty"><strong>Aucune amende enregistrée</strong>Ajoute ton premier avis avec le bouton ci-dessus.</div>';
       return;
     }
     $('list').innerHTML = list.map(f => {
@@ -202,14 +281,19 @@
         (contestLeft < 0 ? 'Délai de recours indicatif dépassé' : `Recours indicatif avant le ${fmtDate(d.contest)}`);
       return `
         <div class="card fine ${cls}">
-          <div><span class="badge">${f.type === 'FPS' ? 'FPS' : 'Contravention'}</span>
-               <span class="badge">${esc(fmtPlate(f.plate))}</span>
-               <span class="badge">${esc(f.status === 'A_PAYER' ? 'À payer' : f.status === 'CONTESTEE' ? 'Contestée' : 'Payée')}</span></div>
+          <div class="fine-head">
+            <div>
+              <span class="badge">${f.type === 'FPS' ? 'FPS' : 'Contravention'}</span>
+              <span class="badge">${esc(fmtPlate(f.plate))}</span>
+            </div>
+            <span class="badge ${f.status === 'PAYEE' ? 'status-ok' : left < 0 && f.status !== 'CONTESTEE' ? 'status-late' : left <= 15 && f.status !== 'CONTESTEE' ? 'status-soon' : ''}">${esc(f.status === 'A_PAYER' ? 'À payer' : f.status === 'CONTESTEE' ? 'Contestée' : 'Payée')}</span>
+          </div>
           <div class="amount">${Number(f.amount || 0).toFixed(2)} €</div>
           <div class="meta">Avis du ${fmtDate(new Date(f.noticeDate + 'T00:00:00'))}${f.ref ? ' · n° ' + esc(f.ref) : ''}</div>
           <div class="meta">Paiement avant le <b>${fmtDate(d.pay)}</b> (${when}). Majoration possible ensuite.</div>
           <div class="meta">${contestTxt}</div>
           ${f.note ? `<div class="meta">${esc(f.note)}</div>` : ''}
+          <div data-pj-for="${f.id}"></div>
           <div class="actions">
             ${f.status !== 'PAYEE' ? `<button data-act="paid" data-id="${f.id}">Marquer payée</button>` : ''}
             ${f.status === 'A_PAYER' && f.type === 'FPS' ? `<button class="secondary" data-act="letter" data-id="${f.id}">Courrier de contestation</button>` : ''}
@@ -218,6 +302,7 @@
           </div>
         </div>`;
     }).join('');
+    loadAttachmentsUI();
   }
 
   function openForm(f) {
@@ -229,6 +314,7 @@
     $('noticeDate').value = f?.noticeDate || new Date().toISOString().slice(0,10);
     $('status').value = f?.status || 'A_PAYER';
     $('note').value = f?.note || '';
+    $('files').value = '';
     $('formCard').classList.remove('hidden');
     $('plate').focus();
   }
@@ -238,7 +324,7 @@
   $('btnCancel').onclick = closeForm;
   $('filterPlate').oninput = render;
 
-  $('btnSave').onclick = () => {
+  $('btnSave').onclick = async () => {
     const plate = normPlate($('plate').value);
     const amount = parseFloat($('amount').value);
     if (!plate || !$('noticeDate').value || isNaN(amount)) {
@@ -250,15 +336,32 @@
       amount, noticeDate: $('noticeDate').value,
       status: $('status').value, note: $('note').value.trim()
     };
+    let fineId = editingFineId;
     if (editingFineId) {
       fines = fines.map(f => f.id === editingFineId ? { ...f, ...data } : f);
     } else {
-      fines.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), ...data });
+      fineId = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+      fines.push({ id: fineId, ...data });
     }
-    save(); closeForm(); render();
+    save();
+    try {
+      if ($('files').files.length) await addAttachments(fineId, $('files').files);
+    } catch { alert('Impossible d\'enregistrer les pièces jointes sur cet appareil.'); }
+    closeForm(); render();
   };
 
-  $('list').onclick = e => {
+  $('list').onclick = async e => {
+    const open = e.target.closest('button[data-pj-open]');
+    if (open) {
+      const a = await dbTx('readonly', s => s.get(open.dataset.pjOpen));
+      if (a) window.open(URL.createObjectURL(a.blob), '_blank');
+      return;
+    }
+    const del = e.target.closest('button[data-pj-del]');
+    if (del) {
+      if (confirm('Retirer cette pièce jointe ?')) { await deleteAttachment(del.dataset.pjDel); render(); }
+      return;
+    }
     const btn = e.target.closest('button[data-act]');
     if (!btn) return;
     const f = fines.find(x => x.id === btn.dataset.id);
@@ -267,7 +370,10 @@
     if (act === 'paid') { f.status = 'PAYEE'; save(); render(); }
     if (act === 'edit') openForm(f);
     if (act === 'del') {
-      if (confirm('Supprimer cette amende ?')) { fines = fines.filter(x => x.id !== f.id); save(); render(); }
+      if (confirm('Supprimer cette amende et ses pièces jointes ?')) {
+        fines = fines.filter(x => x.id !== f.id); save();
+        await deleteAttachmentsFor(f.id); render();
+      }
     }
     if (act === 'letter') openLetter(f);
   };
