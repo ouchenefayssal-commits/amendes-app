@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi des amendes pour vos véhicules professionnels</title>
+<meta name="description" content="Retrouvez, suivez et classez les avis de contravention et FPS de toute votre flotte en un seul endroit.">
+<style>
+  :root { --brand:#2563eb; --brand-2:#7c3aed; --txt:#15202b; --muted:#5b6673; --bg:#f7f9fc; --card:#fff; --line:#e3e8ef; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--txt); background:var(--bg); line-height:1.55; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 20px; }
+  header { padding:20px 0; }
+  .logo { font-weight:800; letter-spacing:-.01em; }
+  .hero { padding:48px 0 32px; text-align:center; background:linear-gradient(135deg,#eef4ff,#f5efff); }
+  h1 { font-size:clamp(28px,4.5vw,44px); line-height:1.15; margin:0 0 14px; letter-spacing:-.02em; }
+  .lead { font-size:18px; color:var(--muted); max-width:640px; margin:0 auto 24px; }
+  .btn { display:inline-block; background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff; padding:14px 22px; border-radius:12px; text-decoration:none; font-weight:700; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin:32px 0; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:15px; }
+  section { padding:24px 0; }
+  h2 { font-size:24px; letter-spacing:-.01em; }
+  .price { font-size:32px; font-weight:800; }
+  .price small { font-size:15px; color:var(--muted); font-weight:500; }
+  .note { font-size:13px; color:var(--muted); }
+  form input { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font-size:16px; margin-bottom:10px; }
+  form button { width:100%; }
+  footer { padding:32px 0; color:var(--muted); font-size:13px; border-top:1px solid var(--line); margin-top:32px; }
+</style>
+</head>
+<body>
+<header class="wrap"><div class="logo">Amendes Flotte</div></header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Ne perdez plus aucune amende de vos véhicules professionnels</h1>
+    <p class="lead">Retrouvez les avis de contravention et les FPS de toute votre flotte, suivez les échéances et gardez les pièces au même endroit.</p>
+    <a class="btn" href="#liste">Être prévenu au lancement</a>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="grid">
+    <div class="card"><h3>Par plaque</h3><p>Chaque véhicule a sa liste d'avis, avec le montant et la date limite de paiement.</p></div>
+    <div class="card"><h3>Des rappels à temps</h3><p>Vous voyez d'un coup d'œil ce qui arrive à échéance, et ce qui est déjà en retard.</p></div>
+    <div class="card"><h3>Les pièces au même endroit</h3><p>Photos et PDF des avis rattachés à chaque amende, retrouvables en quelques secondes.</p></div>
+  </div>
+
+  <section>
+    <h2>Pour qui ?</h2>
+    <p class="lead" style="margin:0;max-width:none;">Auto-entrepreneurs avec véhicule professionnel, VTC, livreurs, artisans et petites entreprises avec quelques véhicules.</p>
+  </section>
+
+  <section>
+    <h2>Offre de lancement (à valider)</h2>
+    <div class="card">
+      <div class="price">à partir de 3 € <small>par véhicule et par mois</small></div>
+      <p class="note">Tarif indicatif, testé auprès des premiers utilisateurs. Sans engagement. Ce service est un outil de suivi : il ne remplace pas un avocat et ne fournit pas de conseil juridique personnalisé.</p>
+    </div>
+  </section>
+
+  <section id="liste">
+    <h2>Être prévenu au lancement</h2>
+    <div class="card">
+      <!-- Remplacer action="#" par le lien d'un formulaire gratuit (Tally, Google Forms) -->
+      <form action="#" method="post">
+        <input type="text" name="nom" placeholder="Prénom et nom" required>
+        <input type="email" name="email" placeholder="Adresse e-mail" required>
+        <input type="number" name="vehicules" placeholder="Nombre de véhicules" min="1">
+        <button class="btn" type="submit">Je veux être prévenu</button>
+      </form>
+      <p class="note">Vos informations servent uniquement à vous contacter au sujet du lancement. Vous pouvez demander leur suppression à tout moment.</p>
+    </div>
+  </section>
+</div>
+
+<footer class="wrap">
+  <p>Ce site présente un outil de suivi. Les délais affichés sont indicatifs. Mentions légales et politique de confidentialité à compléter avant mise en ligne.</p>
+</footer>
+</body>
+</html>
