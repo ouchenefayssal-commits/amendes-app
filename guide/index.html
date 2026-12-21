@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide des démarches pour une amende de stationnement</title>
+<meta name="description" content="Identifiez votre situation, les délais indicatifs et les étapes à suivre pour une amende ou un FPS. Information pratique, sans conseil juridique personnalisé.">
+<style>
+  :root { --brand:#2563eb; --brand-2:#7c3aed; --txt:#15202b; --muted:#5b6673; --bg:#f3f5f9; --card:#fff; --line:#e3e8ef; --warn:#b45309; --ok:#15803d; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--txt); line-height:1.55; }
+  header { background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff; padding:22px 18px; }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; opacity:.9; font-size:14px; }
+  main { max-width:720px; margin:0 auto; padding:18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px; margin-bottom:14px; }
+  h2 { font-size:17px; margin:0 0 8px; }
+  label { display:block; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:12px 0 6px; }
+  input, select, textarea { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:12px; font-size:16px; background:#fff; color:var(--txt); }
+  textarea { min-height:180px; font-family:inherit; }
+  button { background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#fff; border:0; padding:12px 18px; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer; }
+  button.secondary { background:#e7ecf2; color:var(--txt); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .step { display:none; }
+  .step.active { display:block; }
+  .progress { font-size:13px; color:var(--muted); margin-bottom:10px; }
+  .tag { display:inline-block; font-size:12px; font-weight:600; padding:3px 10px; border-radius:999px; background:#eef2ff; color:#3730a3; }
+  .note { font-size:13px; color:var(--muted); }
+  .alert { border-left:4px solid var(--warn); background:#fffbeb; padding:12px 14px; border-radius:10px; font-size:14px; }
+  .check li { margin:6px 0; }
+  .hidden { display:none; }
+  footer { max-width:720px; margin:0 auto; padding:0 18px 30px; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Guide des démarches pour une amende de stationnement</h1>
+  <p>Identifiez votre situation, les délais indicatifs et les étapes à suivre vous-même.</p>
+</header>
+
+<main>
+
+  <!-- Étape 1 : avis -->
+  <section class="card step active" id="s1">
+    <div class="progress">Étape 1 sur 4</div>
+    <h2>Votre avis</h2>
+    <label for="type">Type d'avis</label>
+    <select id="type">
+      <option value="FPS">Forfait post-stationnement (FPS), paiement à la commune</option>
+      <option value="CONTRAV">Amende forfaitaire (contravention)</option>
+    </select>
+    <label for="noticeDate">Date de l'avis ou de sa notification</label>
+    <input id="noticeDate" type="date">
+    <label for="paid">Avez-vous déjà payé ?</label>
+    <select id="paid">
+      <option value="no">Non</option>
+      <option value="yes">Oui</option>
+    </select>
+    <div class="row"><button id="toStep2">Continuer</button></div>
+  </section>
+
+  <!-- Étape 2 : diagnostic -->
+  <section class="card step" id="s2">
+    <div class="progress">Étape 2 sur 4</div>
+    <h2>Ce que disent les délais</h2>
+    <div id="diag"></div>
+    <div class="alert" style="margin-top:14px;">Ces dates sont indicatives. Vérifiez-les sur votre avis et sur service-public.gouv.fr, car elles dépendent de la commune et de la date de notification réelle.</div>
+    <div class="row">
+      <button class="secondary" data-back="s1">Retour</button>
+      <button id="toStep3">Voir les étapes</button>
+    </div>
+  </section>
+
+  <!-- Étape 3 : étapes -->
+  <section class="card step" id="s3">
+    <div class="progress">Étape 3 sur 4</div>
+    <h2>Les étapes à suivre vous-même</h2>
+    <div id="steps"></div>
+    <div class="row">
+      <button class="secondary" data-back="s2">Retour</button>
+      <button id="toStep4">Préparer le courrier</button>
+    </div>
+  </section>
+
+  <!-- Étape 4 : courrier -->
+  <section class="card step" id="s4">
+    <div class="progress">Étape 4 sur 4</div>
+    <h2>Brouillon de courrier (modèle générique)</h2>
+    <label for="name">Nom et prénom</label>
+    <input id="name" placeholder="Prénom Nom">
+    <label for="ref">Numéro de l'avis</label>
+    <input id="ref" placeholder="Tel qu'il figure sur l'avis">
+    <label for="plate">Plaque d'immatriculation</label>
+    <input id="plate" placeholder="AB-123-CD">
+    <label for="reason">Motif (à rédiger avec vos propres faits)</label>
+    <textarea id="reason" placeholder="Décrivez les faits précisément : date, heure, lieu, ce que vous avez fait, pièces jointes disponibles."></textarea>
+    <div class="row">
+      <button id="genLetter">Générer le brouillon</button>
+      <button class="secondary" id="copy">Copier</button>
+      <button class="secondary" data-back="s3">Retour</button>
+    </div>
+    <label for="letter">Brouillon</label>
+    <textarea id="letter"></textarea>
+    <p class="note">Ce texte est un modèle à compléter et à relire. Vous l'envoyez vous-même, par le canal indiqué sur votre avis. Ce n'est pas un conseil juridique.</p>
+  </section>
+
+  <section class="card">
+    <h2>Quand demander un avis juridique</h2>
+    <p class="note">Si votre dossier est complexe (plusieurs avis, véhicule cédé, plaque usurpée, handicap, contravention déjà contestée), consultez un avocat. Le barreau de votre département peut vous indiquer un avocat spécialisé.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Outil d'information pratique. Il ne remplace ni un avocat, ni le service public. Aucune démarche n'est effectuée à votre place.</p>
+</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const show = id => {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const addMonths = (d, m) => { const x = new Date(d); x.setMonth(x.getMonth() + m); return x; };
+  const fmt = d => d.toLocaleDateString('fr-FR');
+  const daysLeft = d => Math.ceil((d - new Date()) / 86400000);
+  let state = {};
+
+  document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show(b.dataset.back));
+
+  $('toStep2').onclick = () => {
+    if (!$('noticeDate').value) { alert('Indiquez la date de l\'avis ou de sa notification.'); return; }
+    state = { type: $('type').value, date: new Date($('noticeDate').value + 'T00:00:00'), paid: $('paid').value === 'yes' };
+    renderDiag(); show('s2');
+  };
+
+  function renderDiag() {
+    const { type, date, paid } = state;
+    if (paid) {
+      $('diag').innerHTML = `<p>Vous indiquez avoir déjà payé cet avis. Gardez le justificatif de paiement (reçu, capture) avec l'avis.</p>`;
+      return;
+    }
+    let html = '';
+    if (type === 'FPS') {
+      const pay = addMonths(addDays(date, 5), 3);
+      const rapo = addMonths(addDays(date, 5), 1);
+      html = `
+        <p><span class="tag">FPS</span></p>
+        <p>Paiement dans un délai d'environ 3 mois à partir de la notification. Date indicative : <b>${fmt(pay)}</b> (${daysLeft(pay) < 0 ? 'dépassée' : 'il reste ' + daysLeft(pay) + ' jours'}).</p>
+        <p>Recours administratif préalable (RAPO) auprès de la commune, dans un délai d'environ un mois. Date indicative : <b>${fmt(rapo)}</b> (${daysLeft(rapo) < 0 ? 'dépassée' : 'il reste ' + daysLeft(rapo) + ' jours'}).</p>
+        <p class="note">Le RAPO ne suspend pas le délai de paiement.</p>`;
+    } else {
+      const d = addDays(date, 45);
+      html = `
+        <p><span class="tag">Contravention</span></p>
+        <p>Délai indicatif de 45 jours à partir de l'avis : <b>${fmt(d)}</b> (${daysLeft(d) < 0 ? 'dépassé' : 'il reste ' + daysLeft(d) + ' jours'}).</p>
+        <p class="note">Payer une amende classique vaut reconnaissance de l'infraction. Vérifiez cette règle avant de payer.</p>`;
+    }
+    $('diag').innerHTML = html;
+  }
+
+  $('toStep3').onclick = () => { renderSteps(); show('s3'); };
+
+  function renderSteps() {
+    const { type, paid } = state;
+    if (paid) {
+      $('steps').innerHTML = '<ol class="check"><li>Conservez le justificatif de paiement avec l\'avis.</li><li>Si vous avez un doute sur le montant ou la régularité, consultez un avocat.</li></ol>';
+      return;
+    }
+    if (type === 'FPS') {
+      $('steps').innerHTML = `<ol class="check">
+        <li>Repérez l'organisme indiqué sur l'avis (commune, ou société chargée des RAPO).</li>
+        <li>Rassemblez les preuves : ticket ou reçu de paiement, photos, carte de stationnement, justificatifs.</li>
+        <li>Envoyez le RAPO en ligne sur le site indiqué, ou par lettre recommandée avec accusé de réception. Un envoi par FPS, si vous en avez plusieurs.</li>
+        <li>Gardez la preuve de dépôt (accusé de réception, capture de confirmation, numéro de suivi).</li>
+        <li>Si la commune refuse ou ne répond pas dans le délai, le Tribunal du stationnement payant (service en ligne gratuit) peut être saisi.</li>
+      </ol>`;
+    } else {
+      $('steps').innerHTML = `<ol class="check">
+        <li>Repérez le mode de contestation indiqué sur l'avis : en ligne sur le site officiel, ou par courrier.</li>
+        <li>Rassemblez les preuves disponibles et les informations de l'avis (numéro, date, lieu, plaque).</li>
+        <li>Pour un envoi par courrier, utilisez la lettre recommandée avec accusé de réception à l'adresse de l'avis.</li>
+        <li>Gardez la preuve de l'envoi.</li>
+      </ol>`;
+    }
+  }
+
+  $('toStep4').onclick = () => show('s4');
+
+  $('genLetter').onclick = () => {
+    const { type, date } = state;
+    const voie = type === 'FPS'
+      ? 'Recours administratif préalable (RAPO) contre l\'avis de paiement du forfait de post-stationnement'
+      : 'Requête en exonération contre l\'avis de contravention';
+    $('letter').value = `${$('name').value || '[Nom Prénom]'}
+[Adresse]
+
+Objet : ${voie}
+Numéro de l'avis : ${$('ref').value || '[numéro]'}
+Plaque d'immatriculation : ${$('plate').value || '[plaque]'}
+Date de l'avis : ${date ? fmt(date) : '[date]'}
+
+Madame, Monsieur,
+
+Je conteste l'avis mentionné ci-dessus pour les motifs suivants :
+
+${$('reason').value || '[Décrivez vos faits]'}
+
+Je joins les pièces justificatives disponibles. Je vous remercie de bien vouloir examiner ma demande.
+
+Dans l'attente de votre réponse, je vous prie d'agréer mes salutations distinguées.
+
+${$('name').value || '[Signature]'}
+Fait le ${fmt(new Date())}`;
+  };
+
+  $('copy').onclick = async () => {
+    try { await navigator.clipboard.writeText($('letter').value); alert('Texte copié.'); }
+    catch { $('letter').select(); document.execCommand('copy'); }
+  };
+})();
+</script>
+</body>
+</html>
