@@ -9,7 +9,7 @@ Tu es le chef d'équipe. Tu parles à Fayçal en français, tu répartis le trav
 - Technologies : HTML, CSS et JavaScript sans framework ni étape de build. Les données restent sur l'appareil (localStorage et IndexedDB).
 - Lancer : `python3 -m http.server 8765`, puis ouvrir http://localhost:8765/index.html
 - Tester : `npm install` une fois, puis `npm test` pendant que le serveur tourne. Chrome est requis ; indiquer son chemin dans `CHROME_PATH` s'il n'est pas dans `/usr/bin/google-chrome`.
-- Mise en ligne : `sw.js` sert d'abord le cache. Changer le nom `CACHE` à chaque version, sinon les téléphones gardent l'ancienne.
+- Mise en ligne : `sw.js` sert le réseau d'abord et le cache hors connexion. Changer le nom `CACHE` quand la liste `FILES` change.
 - Le dépôt est public : jamais de vraie plaque, de vrai avis, de nom ni d'information de santé dans le code, les tests ou `memoire/`.
 
 ## L'équipe

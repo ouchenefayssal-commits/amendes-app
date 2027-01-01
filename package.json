@@ -1,6 +1,6 @@
 {
   "name": "amendes-app",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "description": "Suivi des amendes de stationnement (PWA)",
   "scripts": {

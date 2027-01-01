@@ -57,7 +57,12 @@
   .actions { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
   .actions button { padding:8px 12px; font-size:13px; }
   .disclaimer { font-size:12px; color:var(--muted); line-height:1.5; }
-  .hidden { display:none; }
+  .hidden { display:none !important; }
+  #formCard { scroll-margin-top:96px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; text-align:center; }
+  .stats b { display:block; font-size:19px; letter-spacing:-.01em; }
+  .stats span { font-size:12px; color:var(--muted); }
+  .stats .bad b { color:var(--bad); }
   .empty { text-align:center; padding:28px 12px; color:var(--muted); }
   .empty strong { display:block; color:var(--txt); font-size:15px; margin-bottom:4px; }
   .file-pill { display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px dashed var(--line); border-radius:12px; margin-top:8px; }
@@ -83,8 +88,10 @@
     </div>
   </section>
 
+  <section id="stats" class="card stats hidden" aria-label="Résumé"></section>
+
   <section id="formCard" class="card hidden">
-    <h2 style="margin-top:0;font-size:17px;">Nouvelle amende</h2>
+    <h2 id="formTitle" style="margin-top:0;font-size:17px;">Nouvelle amende</h2>
     <div class="row">
       <div>
         <label for="plate">Plaque d'immatriculation</label>
@@ -140,10 +147,10 @@
   <section class="card">
     <h2 style="margin-top:0;font-size:16px;">Sauvegarde</h2>
     <div class="row">
-      <button id="btnExport" class="secondary">Exporter (JSON)</button>
-      <label class="secondary" style="margin:0;"><input id="fileImport" type="file" accept="application/json" style="display:none"><span style="display:inline-block;padding:11px 14px;border-radius:8px;background:#e7ecf2;cursor:pointer;color:var(--txt);">Importer (JSON)</span></label>
+      <button id="btnExport" class="secondary">Tout sauvegarder</button>
+      <label class="secondary" style="margin:0;"><input id="fileImport" type="file" accept="application/json" style="display:none"><span style="display:inline-block;padding:11px 14px;border-radius:8px;background:var(--chip);cursor:pointer;color:var(--chip-txt);">Restaurer</span></label>
     </div>
-    <p class="disclaimer">Les données restent sur cet appareil. Pense à exporter régulièrement une sauvegarde.</p>
+    <p class="disclaimer">Les données restent sur cet appareil. Le fichier de sauvegarde contient aussi tes pièces jointes : garde-le dans un endroit privé.</p>
   </section>
 
   <p class="disclaimer">Outil d'aide au suivi. Les délais affichés sont indicatifs : vérifie-les sur l'avis reçu et sur service-public.gouv.fr. Cette appli ne remplace pas un avocat.</p>
@@ -183,7 +190,7 @@
 <script>
 (() => {
   const KEY = 'amendes.v1';
-  let fines = JSON.parse(localStorage.getItem(KEY) || '[]');
+  let fines = [];
   let editingFineId = null;
   let letterFine = null;
 
@@ -194,11 +201,37 @@
     const n = normPlate(p);
     return /^[A-Z]{2}\d{3}[A-Z]{2}$/.test(n) ? `${n.slice(0,2)}-${n.slice(2,5)}-${n.slice(5)}` : (p || '').toUpperCase();
   };
-  const addMonths = (d, m) => { const x = new Date(d); x.setMonth(x.getMonth() + m); return x; };
+  // Fin de mois : 30 novembre + 3 mois = 28 (ou 29) février, pas le 2 mars.
+  const addMonths = (d, m) => {
+    const x = new Date(d), jour = x.getDate();
+    x.setDate(1); x.setMonth(x.getMonth() + m);
+    x.setDate(Math.min(jour, new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate()));
+    return x;
+  };
+  const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
   const fmtDate = d => d.toLocaleDateString('fr-FR');
   const daysUntil = d => Math.ceil((d - new Date()) / 86400000);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  // Toute donnée importée ou relue est remise dans un format connu (rien n'est affiché tel quel).
+  function clean(f) {
+    const iso = String(f?.noticeDate ?? '');
+    const date = new Date(iso + 'T00:00:00');
+    const amount = Number(f?.amount);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || isNaN(date) || isoLocal(date) !== iso) return null;
+    if (!normPlate(f.plate) || !Number.isFinite(amount) || amount < 0) return null;
+    return {
+      id: /^[a-z0-9]{6,40}$/i.test(f.id) ? String(f.id) : newId(),
+      plate: normPlate(f.plate).slice(0, 15), type: f.type === 'CONTRAV' ? 'CONTRAV' : 'FPS',
+      ref: String(f.ref ?? '').slice(0, 60), amount, noticeDate: iso,
+      status: ['A_PAYER', 'CONTESTEE', 'PAYEE'].includes(f.status) ? f.status : 'A_PAYER',
+      note: String(f.note ?? '').slice(0, 1000),
+    };
+  }
+  try { fines = JSON.parse(localStorage.getItem(KEY) || '[]').map(clean).filter(Boolean); }
+  catch { alert('Les données enregistrées sont illisibles. Importe ta dernière sauvegarde.'); }
 
   // Pièces jointes : stockées dans IndexedDB (sur l'appareil uniquement)
   const DB_NAME = 'amendes-db', STORE = 'files';
@@ -222,8 +255,7 @@
   }
   async function addAttachments(fineId, fileList) {
     for (const file of fileList) {
-      const id = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
-      await dbTx('readwrite', s => s.put({ id, fineId, name: file.name, type: file.type, blob: file }));
+      await dbTx('readwrite', s => s.put({ id: newId(), fineId, name: file.name, type: file.type, blob: file }));
     }
   }
   async function listAttachments(fineId) {
@@ -259,7 +291,20 @@
     return { pay: addDays(base, 45), contest: addDays(base, 45) };
   }
 
+  // Une amende payée ou contestée n'est plus « à payer ».
+  function renderStats() {
+    const due = fines.filter(f => f.status === 'A_PAYER');
+    const late = due.filter(f => daysUntil(deadlines(f).pay) < 0).length;
+    const next = due.map(f => deadlines(f).pay).filter(d => daysUntil(d) >= 0).sort((a, b) => a - b)[0];
+    $('stats').classList.toggle('hidden', !fines.length);
+    $('stats').innerHTML = `
+      <div><b>${due.reduce((t, f) => t + f.amount, 0).toFixed(2)} €</b><span>à payer</span></div>
+      <div><b>${next ? fmtDate(next) : '—'}</b><span>prochaine échéance</span></div>
+      <div class="${late ? 'bad' : ''}"><b>${late}</b><span>en retard</span></div>`;
+  }
+
   function render() {
+    renderStats();
     const filter = normPlate($('filterPlate').value);
     const list = fines
       .filter(f => !filter || normPlate(f.plate).includes(filter))
@@ -273,6 +318,7 @@
       const left = daysUntil(d.pay);
       let cls = '';
       if (f.status === 'PAYEE') cls = 'paid';
+      else if (f.status === 'CONTESTEE') cls = '';
       else if (left < 0) cls = 'late';
       else if (left <= 15) cls = 'soon';
       const when = left < 0 ? `Délai dépassé depuis ${-left} j` : `Reste ${left} j`;
@@ -297,6 +343,7 @@
           <div class="actions">
             ${f.status !== 'PAYEE' ? `<button data-act="paid" data-id="${f.id}">Marquer payée</button>` : ''}
             ${f.status === 'A_PAYER' && f.type === 'FPS' ? `<button class="secondary" data-act="letter" data-id="${f.id}">Courrier de contestation</button>` : ''}
+            ${f.status === 'A_PAYER' && left >= 0 ? `<button class="secondary" data-act="ics" data-id="${f.id}">Rappel agenda</button>` : ''}
             <button class="secondary" data-act="edit" data-id="${f.id}">Modifier</button>
             <button class="danger" data-act="del" data-id="${f.id}">Supprimer</button>
           </div>
@@ -311,11 +358,13 @@
     $('type').value = f ? f.type : 'FPS';
     $('ref').value = f?.ref || '';
     $('amount').value = f?.amount ?? '';
-    $('noticeDate').value = f?.noticeDate || new Date().toISOString().slice(0,10);
+    $('noticeDate').value = f?.noticeDate || isoLocal(new Date());
     $('status').value = f?.status || 'A_PAYER';
     $('note').value = f?.note || '';
     $('files').value = '';
+    $('formTitle').textContent = f ? 'Modifier l\'amende' : 'Nouvelle amende';
     $('formCard').classList.remove('hidden');
+    $('formCard').scrollIntoView({ block: 'start' });
     $('plate').focus();
   }
   function closeForm() { $('formCard').classList.add('hidden'); editingFineId = null; }
@@ -340,7 +389,7 @@
     if (editingFineId) {
       fines = fines.map(f => f.id === editingFineId ? { ...f, ...data } : f);
     } else {
-      fineId = Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+      fineId = newId();
       fines.push({ id: fineId, ...data });
     }
     save();
@@ -369,6 +418,7 @@
     const act = btn.dataset.act;
     if (act === 'paid') { f.status = 'PAYEE'; save(); render(); }
     if (act === 'edit') openForm(f);
+    if (act === 'ics') download(ics(f), 'text/calendar', `amende-${f.noticeDate}.ics`);
     if (act === 'del') {
       if (confirm('Supprimer cette amende et ses pièces jointes ?')) {
         fines = fines.filter(x => x.id !== f.id); save();
@@ -431,21 +481,69 @@ Fait le ${fmtDate(new Date())}`;
   };
   $('btnCloseModal').onclick = () => $('modal').classList.add('hidden');
 
-  // Sauvegarde
-  $('btnExport').onclick = () => {
-    const blob = new Blob([JSON.stringify(fines, null, 2)], { type: 'application/json' });
+  function download(content, type, name) {
+    const url = URL.createObjectURL(new Blob([content], { type }));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'amendes-sauvegarde.json';
-    a.click();
+    a.href = url; a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  // Rappel à ouvrir dans l'agenda du téléphone : alertes 7 jours et 1 jour avant
+  function ics(f) {
+    const d = deadlines(f), now = new Date();
+    const day = x => isoLocal(x).replace(/-/g, '');
+    const txt = t => String(t).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n');
+    const event = (kind, date, title) => ['BEGIN:VEVENT', `UID:${f.id}-${kind}@amendes`,
+      `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${day(date)}`, `DTEND;VALUE=DATE:${day(addDays(date, 1))}`,
+      `SUMMARY:${txt(title)}`, 'DESCRIPTION:Date indicative. Vérifie le délai écrit sur ton avis.',
+      ...[7, 1].flatMap(n => ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${txt(title)}`, `TRIGGER:-P${n}D`, 'END:VALARM']), 'END:VEVENT'];
+    const label = `${f.type === 'FPS' ? 'FPS' : 'Amende'} ${fmtPlate(f.plate)}`;
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Suivi amendes//FR',
+      ...event('paiement', d.pay, `${label} : dernier jour pour payer ${f.amount.toFixed(2)} €`),
+      ...(daysUntil(d.contest) >= 0 ? event('recours', d.contest, `${label} : dernier jour pour contester`) : []),
+      'END:VCALENDAR', ''].join('\r\n');
+  }
+
+  // Sauvegarde complète : amendes et pièces jointes
+  const toDataURL = blob => new Promise((ok, ko) => {
+    const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(r.error); r.readAsDataURL(blob);
+  });
+  function fromDataURL(url) {
+    const m = /^data:(image\/[\w.+-]+|application\/pdf)[^,]*;base64,([A-Za-z0-9+/=]+)$/.exec(url);
+    if (!m || m[1] === 'image/svg+xml') return null;       // un SVG peut contenir du code
+    return new Blob([Uint8Array.from(atob(m[2]), c => c.charCodeAt(0))], { type: m[1] });
+  }
+  $('btnExport').onclick = async () => {
+    try {
+      const files = [];
+      for (const a of (await dbTx('readonly', s => s.getAll())) || [])
+        files.push({ fineId: a.fineId, name: a.name, data: await toDataURL(a.blob) });
+      download(JSON.stringify({ version: 2, fines, files }), 'application/json', 'amendes-sauvegarde.json');
+    } catch { alert('La sauvegarde a échoué. Réessaie avec moins de pièces jointes.'); }
   };
   $('fileImport').onchange = async e => {
-    const file = e.target.files[0]; if (!file) return;
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    let list, files;
     try {
       const data = JSON.parse(await file.text());
-      if (!Array.isArray(data)) throw new Error();
-      fines = data; save(); render(); alert('Import réussi.');
-    } catch { alert('Fichier invalide.'); }
+      const raw = Array.isArray(data) ? data : data.fines;   // ancien format : une simple liste
+      files = Array.isArray(data) ? null : (data.files || []).map(a => ({ ...a, blob: fromDataURL(String(a.data)) })).filter(a => a.blob);
+      list = raw.map(clean).filter(Boolean);
+      if (raw.length && !list.length) throw new Error();
+      const lost = raw.length - list.length;
+      if (!confirm(`Remplacer les ${fines.length} amende(s) actuelle(s) par les ${list.length} du fichier ?${lost ? ` ${lost} ligne(s) illisible(s) seront ignorées.` : ''}`)) return;
+    } catch { alert('Fichier invalide. Rien n\'a été changé.'); return; }
+    try {
+      if (files) {                                           // tout ou rien
+        await dbTx('readwrite', s => {
+          s.clear();
+          for (const a of files) if (list.some(f => f.id === a.fineId))
+            s.put({ id: newId(), fineId: a.fineId, name: String(a.name ?? 'fichier').slice(0, 120), type: a.blob.type, blob: a.blob });
+        });
+      }
+      fines = list; save(); render(); alert('Import réussi.');
+    } catch { alert('Impossible d\'enregistrer les pièces jointes. Rien n\'a été changé.'); }
   };
 
   // Service worker (hors ligne)
